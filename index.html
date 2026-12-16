@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UIU EEE — Course Planner &amp; Exam Conflict Checker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .routine-green { background-color: #bbf7d0; color: #14532d; }
+    .routine-yellow { background-color: #fef08a; color: #713f12; }
+    .routine-cyan { background-color: #a5f3fc; color: #164e63; }
+    .routine-peach { background-color: #fed7aa; color: #7c2d12; }
+    .routine-white { background-color: #ffffff; color: #1e293b; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-orange-50/30 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top App Header -->
+  <header class="bg-[#C25E3A] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center">
+          <i data-lucide="calendar-check-2" class="w-5 h-5 text-orange-100"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">UIU EEE Exam Planner</h1>
+          <p class="text-xs text-orange-100">Spring 2027 Routine &amp; 12-Trimester Curriculum</p>
+          <p class="text-[11px] text-orange-50/90 mt-0.5 font-medium">Created by <span class="font-semibold text-white">Fahim Faisal</span> &bull; ID: <span class="font-semibold text-white">0212520016</span> &bull; Department of EEE, United International University</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 bg-white/10 p-1 rounded-xl overflow-x-auto no-scrollbar" aria-label="Main Tabs">
+        <button id="tab-btn-planner" data-tab="planner" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-[#C25E3A] shadow-sm whitespace-nowrap">
+          Planner &amp; Conflicts
+        </button>
+        <button id="tab-btn-routine" data-tab="routine" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-orange-50 hover:bg-white/10 whitespace-nowrap">
+          Full Routine (Sheet 2)
+        </button>
+        <button id="tab-btn-curriculum" data-tab="curriculum" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-orange-50 hover:bg-white/10 whitespace-nowrap">
+          Curriculum (Sheet 3)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-medium shadow-lg border transition-all"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- ==================== TAB 1: PLANNER & CONFLICTS ==================== -->
+    <section id="tab-planner" class="space-y-5">
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selected Courses</p>
+            <p id="kpi-count" class="text-2xl font-extrabold text-[#C25E3A] mt-1">0 / 7</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#C25E3A] flex items-center justify-center">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Credit Hours</p>
+            <p id="kpi-credits" class="text-2xl font-extrabold text-[#C25E3A] mt-1">0.0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <div id="kpi-status-card" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Conflict Status</p>
+            <p id="kpi-status" class="text-lg sm:text-xl font-extrabold text-slate-700 mt-1">No Courses Selected</p>
+          </div>
+          <div id="kpi-status-icon" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course Search & Select Box -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Search &amp; Select Courses (Up to 7)</h2>
+            <p class="text-xs text-slate-500">Type a course code or title (e.g. <span class="font-semibold">EEE 2101</span>, <span class="font-semibold">Electronics</span>, <span class="font-semibold">EEE 4111</span>) and tap to add.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sample-t6" class="px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-orange-100 text-[#C25E3A] text-xs font-semibold border border-orange-200 transition">
+              Load Trimester 6 Sample
+            </button>
+            <button id="btn-clear-all" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Search Input + Dropdown Results -->
+        <div class="relative">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="course-search-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Search course code or title (e.g. EEE 2103, MAT 2105, Control System)..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-[#C25E3A] focus:ring-2 focus:ring-[#C25E3A]/20 outline-none text-sm bg-slate-50 focus:bg-white transition"
+              />
+            </div>
+            <select id="planner-trim-filter" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-700 focus:border-[#C25E3A] outline-none">
+              <option value="all">All Trimesters</option>
+            </select>
+          </div>
+
+          <!-- Search Results List -->
+          <div id="search-results-box" class="mt-2 max-h-56 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 bg-white"></div>
+        </div>
+      </div>
+
+      <!-- Selected Courses Output Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-[#C25E3A] text-white flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-bold">Selected Courses &amp; Exam Conflict Check</h2>
+          <span id="selected-badge" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">0 Selected</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-2.5 px-3">Slot</th>
+                <th class="py-2.5 px-3">Code</th>
+                <th class="py-2.5 px-3">Course Title</th>
+                <th class="py-2.5 px-3 text-right">Trim.</th>
+                <th class="py-2.5 px-3 text-right">Cr.</th>
+                <th class="py-2.5 px-3 text-center">Exam Day</th>
+                <th class="py-2.5 px-3 text-center">Time Slot</th>
+                <th class="py-2.5 px-3 text-center">Exact Timing</th>
+                <th class="py-2.5 px-3 text-center">Conflict Check</th>
+                <th class="py-2.5 px-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="selected-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Personal Exam Schedule Matrix (Day 1 - Day 7) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 bg-[#D47852] text-white flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold">Personal Exam Schedule Matrix (Day 1 – Day 7)</h2>
+          <span class="text-xs text-orange-50">Highlights same-day &amp; same-time collisions</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3 text-center w-24">Exam Day</th>
+                <th class="py-2.5 px-3 text-center">Time 1<br><span class="font-normal text-[11px] text-slate-500">9:00 AM - 11:00 AM</span></th>
+                <th class="py-2.5 px-3 text-center">Time 2<br><span class="font-normal text-[11px] text-slate-500">11:30 AM - 01:30 PM</span></th>
+                <th class="py-2.5 px-3 text-center">Time 3<br><span class="font-normal text-[11px] text-slate-500">02:00 PM - 04:00 PM</span></th>
+                <th class="py-2.5 px-3 text-right w-28">Exams on Day</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: FULL EXAM ROUTINE (SHEET 2) ==================== -->
+    <section id="tab-routine" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">MIDTERM &amp; FINAL Examination Schedule (Spring 2027)</h2>
+            <p class="text-xs text-slate-500">Tap any course cell to add/remove it from your Planner. Selected courses are outlined in navy.</p>
+          </div>
+          <input
+            id="routine-search-input"
+            type="text"
+            placeholder="Highlight course in routine..."
+            class="px-3 py-2 rounded-xl border border-slate-300 text-sm w-full sm:w-64 focus:border-[#C25E3A] outline-none"
+          />
+        </div>
+
+        <div class="overflow-x-auto border border-slate-300 rounded-xl">
+          <table id="full-routine-table" class="w-full border-collapse text-xs text-center min-w-[1100px]"></table>
+        </div>
+
+        <div class="flex flex-wrap gap-3 text-xs text-slate-600 pt-1">
+          <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">Time 1: 9:00 AM – 11:00 AM</span>
+          <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">Time 2: 11:30 AM – 01:30 PM</span>
+          <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">Time 3: 02:00 PM – 04:00 PM</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CURRICULUM (SHEET 3) ==================== -->
+    <section id="tab-curriculum" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">12-Trimester EEE Course Offerings (61 Courses)</h2>
+            <p class="text-xs text-slate-500">Connected with Sheet 2 exam schedule. Tap "+ Add" to check conflicts in your Planner.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <input
+              id="curr-search-input"
+              type="text"
+              placeholder="Filter code, title, or prereq..."
+              class="px-3 py-2 rounded-xl border border-slate-300 text-sm flex-1 sm:w-56 focus:border-[#C25E3A] outline-none"
+            />
+            <select id="curr-trim-filter" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none">
+              <option value="all">All Trimesters</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[820px]">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3 text-right">Trim.</th>
+                <th class="py-2.5 px-3 text-right">Sl.</th>
+                <th class="py-2.5 px-3">Code</th>
+                <th class="py-2.5 px-3">Course Title</th>
+                <th class="py-2.5 px-3">Pre-requisite</th>
+                <th class="py-2.5 px-3 text-right">Cr.</th>
+                <th class="py-2.5 px-3 text-center">Has Exam?</th>
+                <th class="py-2.5 px-3 text-center">Exam Day &amp; Time</th>
+                <th class="py-2.5 px-3 text-center">Planner</th>
+              </tr>
+            </thead>
+            <tbody id="curriculum-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // GROUNDED DATA: Sheet 2 (EEE_Routine) & Sheet 3 (Course_Offerings)
+    // =========================================================================
+    const TIME_MAP = {
+      'Time 1': '9:00 AM - 11:00 AM',
+      'Time 2': '11:30 AM - 01:30 PM',
+      'Time 3': '02:00 PM - 04:00 PM'
+    };
+
+    // Sheet 2: [trimester, day, timeNum, courseCode, colorClass]
+    const ROUTINE_ENTRIES = [
+      [1, 1, 1, 'ENG 1011', 'routine-green'],
+      [1, 3, 1, 'MAT 1101', 'routine-green'],
+      [1, 5, 1, 'EEE 1001', 'routine-green'],
+      [1, 6, 1, 'BDS 1201', 'routine-yellow'],
+
+      [2, 1, 2, 'ENG 1013', 'routine-yellow'],
+      [2, 2, 1, 'MAT 1103', 'routine-cyan'],
+      [2, 4, 1, 'EEE 1003', 'routine-cyan'],
+      [2, 6, 1, '', 'routine-cyan'],
+      [2, 6, 3, 'PHY 1101', 'routine-white'],
+
+      [3, 1, 2, '', 'routine-green'],
+      [3, 1, 3, 'EEE 2101', 'routine-white'],
+      [3, 3, 2, 'PHY 1103', 'routine-green'],
+      [3, 5, 2, 'MAT 2105', 'routine-green'],
+
+      [4, 2, 2, 'EEE 2103', 'routine-cyan'],
+      [4, 4, 2, 'CHE 2101', 'routine-cyan'],
+      [4, 6, 2, 'MAT 2107', 'routine-cyan'],
+
+      [5, 1, 3, 'MAT 2109', 'routine-green'],
+      [5, 3, 3, 'EEE 2401', 'routine-green'],
+      [5, 5, 3, 'ECO 2101', 'routine-green'],
+      [5, 7, 1, 'EEE 2301', 'routine-peach'],
+
+      [6, 1, 2, 'EEE 3107', 'routine-peach'],
+      [6, 2, 3, 'EEE 2201', 'routine-cyan'],
+      [6, 4, 3, 'EEE 2105', 'routine-cyan'],
+      [6, 6, 3, 'EEE 3303', 'routine-cyan'],
+
+      [7, 1, 1, '', 'routine-green'],
+      [7, 3, 1, 'EEE 2203', 'routine-green'],
+      [7, 5, 1, 'EEE 3309', 'routine-green'],
+      [7, 7, 3, 'ACT 3101', 'routine-white'],
+
+      [8, 2, 1, 'SOC 3101', 'routine-cyan'],
+      [8, 4, 1, 'EEE 3305', 'routine-cyan'],
+      [8, 6, 1, 'EEE 3307', 'routine-cyan'],
+
+      [9, 1, 2, 'EEE 3205', 'routine-green'],
+      [9, 3, 2, 'EEE 3403', 'routine-green'],
+      [9, 5, 2, 'EEE 3207', 'routine-green'],
+
+      [10, 2, 2, 'IPE 4101', 'routine-cyan'],
+      [10, 4, 2, 'EEE 4109', 'routine-cyan'],
+      [10, 6, 2, 'EEE 4211', 'routine-cyan'],
+
+      [11, 1, 3, 'EEE 4111', 'routine-green'],
+      [11, 3, 3, 'EEE 4117', 'routine-green'],
+      [11, 5, 3, 'EEE 4315', 'routine-green'],
+      [11, 7, 1, 'EEE 4521', 'routine-white'],
+
+      [12, 2, 3, 'EEE 4121', 'routine-cyan'],
+      [12, 4, 3, 'GED 4001', 'routine-cyan'],
+      [12, 6, 3, '', 'routine-cyan'],
+      [12, 7, 3, 'EEE 4213', 'routine-peach']
+    ];
+
+    // Sheet 3: 61 Curriculum Courses
+    const CURRICULUM = [
+      { id: 'c1', trim: 1, sl: 1, code: 'ENG 1011', title: 'English I', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c2', trim: 1, sl: 2, code: 'MAT 1101', title: 'Calculus I', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c3', trim: 1, sl: 3, code: 'EEE 1001', title: 'Electrical Circuits I', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c4', trim: 1, sl: 4, code: 'BDS 1201', title: 'History of the Emergence of Bangladesh', prereq: '------', cr: 2.0, cont: 3.0 },
+      { id: 'c5', trim: 2, sl: 5, code: 'ENG 1013', title: 'English II', prereq: 'ENG 1011', cr: 3.0, cont: 3.0 },
+      { id: 'c6', trim: 2, sl: 6, code: 'MAT 1103', title: 'Calculus II', prereq: 'MAT 1101', cr: 3.0, cont: 3.0 },
+      { id: 'c7', trim: 2, sl: 7, code: 'EEE 1003', title: 'Electrical Circuits II', prereq: 'EEE 1001', cr: 3.0, cont: 3.0 },
+      { id: 'c8', trim: 2, sl: 8, code: 'EEE 1004', title: 'Electrical Circuits Laboratory', prereq: 'EEE 1001', cr: 1.0, cont: 3.0 },
+      { id: 'c9', trim: 2, sl: 9, code: 'PHY 1101', title: 'Physics I', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c10', trim: 3, sl: 10, code: 'EEE 2000', title: 'Simulation Laboratory', prereq: 'EEE 1003', cr: 1.0, cont: 3.0 },
+      { id: 'c11', trim: 3, sl: 11, code: 'EEE 2101', title: 'Electronics I', prereq: 'EEE 1003', cr: 3.0, cont: 3.0 },
+      { id: 'c12', trim: 3, sl: 12, code: 'PHY 1103', title: 'Physics II', prereq: 'PHY 1101', cr: 3.0, cont: 3.0 },
+      { id: 'c13', trim: 3, sl: 13, code: 'PHY 1104', title: 'Physics Laboratory', prereq: 'PHY 1101', cr: 1.0, cont: 3.0 },
+      { id: 'c14', trim: 3, sl: 14, code: 'MAT 2105', title: 'Linear Algebra and Differential Equations', prereq: 'MAT 1103', cr: 3.0, cont: 3.0 },
+      { id: 'c15', trim: 4, sl: 15, code: 'EEE 2103', title: 'Electronics II', prereq: 'EEE 2101', cr: 3.0, cont: 3.0 },
+      { id: 'c16', trim: 4, sl: 16, code: 'EEE 2104', title: 'Electronics Laboratory', prereq: 'EEE 2101', cr: 1.0, cont: 3.0 },
+      { id: 'c17', trim: 4, sl: 17, code: 'CHE 2101', title: 'Chemistry', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c18', trim: 4, sl: 18, code: 'CHE 2102', title: 'Chemistry Laboratory', prereq: '------', cr: 1.0, cont: 3.0 },
+      { id: 'c19', trim: 4, sl: 19, code: 'MAT 2107', title: 'Complex Variables, Fourier and Laplace Transforms', prereq: 'MAT 1103', cr: 3.0, cont: 3.0 },
+      { id: 'c20', trim: 5, sl: 20, code: 'MAT 2109', title: 'Coordinate Geometry and Vector Analysis', prereq: 'MAT 1103', cr: 3.0, cont: 3.0 },
+      { id: 'c21', trim: 5, sl: 21, code: 'EEE 2401', title: 'Structured Programming Language', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c22', trim: 5, sl: 22, code: 'EEE 2402', title: 'Structured Programming Language Laboratory', prereq: '------', cr: 1.0, cont: 3.0 },
+      { id: 'c23', trim: 5, sl: 23, code: 'GED .....', title: 'GED Optional', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c24', trim: 5, sl: 24, code: 'EEE 2301', title: 'Signals and Linear Systems', prereq: 'EEE 1003, MAT 2107', cr: 3.0, cont: 3.0 },
+      { id: 'c25', trim: 6, sl: 25, code: 'EEE 2200', title: 'Electrical Wiring and Drafting', prereq: 'EEE 1003', cr: 1.0, cont: 3.0 },
+      { id: 'c26', trim: 6, sl: 26, code: 'EEE 2201', title: 'Energy Conversion I', prereq: 'EEE 1003', cr: 3.0, cont: 3.0 },
+      { id: 'c27', trim: 6, sl: 27, code: 'EEE 2105', title: 'Digital Electronics', prereq: 'EEE 2101', cr: 3.0, cont: 3.0 },
+      { id: 'c28', trim: 6, sl: 28, code: 'EEE 2106', title: 'Digital Electronics Laboratory', prereq: 'EEE 2101', cr: 1.0, cont: 3.0 },
+      { id: 'c29', trim: 6, sl: 29, code: 'EEE 3303', title: 'Probability, Statistics and Random Variables', prereq: 'EEE 2301', cr: 3.0, cont: 3.0 },
+      { id: 'c30', trim: 6, sl: 30, code: 'EEE 3107', title: 'Electrical Properties of Materials', prereq: 'MAT 2107, PHY 1103', cr: 3.0, cont: 3.0 },
+      { id: 'c31', trim: 7, sl: 31, code: 'ACT 3101', title: 'Financial and Managerial Accounting', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c32', trim: 7, sl: 32, code: 'EEE 2203', title: 'Energy Conversion II', prereq: 'EEE 2201', cr: 3.0, cont: 3.0 },
+      { id: 'c33', trim: 7, sl: 33, code: 'EEE 2204', title: 'Energy Conversion Laboratory', prereq: 'EEE 2201', cr: 1.0, cont: 3.0 },
+      { id: 'c34', trim: 7, sl: 34, code: 'EEE 3309', title: 'Digital Signal Processing', prereq: 'EEE 2301', cr: 3.0, cont: 3.0 },
+      { id: 'c35', trim: 7, sl: 35, code: 'EEE 3310', title: 'Digital Signal Processing Laboratory', prereq: 'EEE 2301', cr: 1.0, cont: 3.0 },
+      { id: 'c36', trim: 8, sl: 36, code: 'SOC 3101', title: 'Society, Environment and Engineering Ethics', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c37', trim: 8, sl: 37, code: 'EEE 3305', title: 'Engineering Electromagnetics', prereq: 'PHY 1103, MAT 2109', cr: 3.0, cont: 3.0 },
+      { id: 'c38', trim: 8, sl: 38, code: 'EEE 3307', title: 'Communication Theory', prereq: 'EEE 2301, EEE 3303', cr: 3.0, cont: 3.0 },
+      { id: 'c39', trim: 8, sl: 39, code: 'EEE 3308', title: 'Communication Laboratory', prereq: 'EEE 2301, EEE 3303', cr: 1.0, cont: 3.0 },
+      { id: 'c40', trim: 8, sl: 40, code: 'EEE 3400', title: 'Numerical Techniques Laboratory', prereq: 'MAT 2105, EEE 2000', cr: 1.0, cont: 3.0 },
+      { id: 'c41', trim: 9, sl: 41, code: 'EEE 3205', title: 'Power System', prereq: 'EEE 2203', cr: 3.0, cont: 3.0 },
+      { id: 'c42', trim: 9, sl: 42, code: 'EEE 3206', title: 'Power System Laboratory', prereq: 'EEE 2203', cr: 1.0, cont: 3.0 },
+      { id: 'c43', trim: 9, sl: 43, code: 'EEE 3403', title: 'Microprocessor and Interfacing', prereq: 'EEE 2401, EEE 2105', cr: 3.0, cont: 3.0 },
+      { id: 'c44', trim: 9, sl: 44, code: 'EEE 3404', title: 'Microprocessor and Interfacing Laboratory', prereq: 'EEE 2401, EEE 2105', cr: 1.0, cont: 3.0 },
+      { id: 'c45', trim: 9, sl: 45, code: 'EEE 3207', title: 'Power Electronics', prereq: 'EEE 2103, EEE 2203', cr: 3.0, cont: 3.0 },
+      { id: 'c46', trim: 9, sl: 46, code: 'EEE 3208', title: 'Power Electronics Laboratory', prereq: 'EEE 2103, EEE 2203', cr: 1.0, cont: 3.0 },
+      { id: 'c47', trim: 10, sl: 47, code: 'IPE 4101', title: 'Industrial Production Engineering', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c48', trim: 10, sl: 48, code: 'EEE 4109', title: 'Control System', prereq: 'EEE 2103, EEE 2301', cr: 3.0, cont: 3.0 },
+      { id: 'c49', trim: 10, sl: 49, code: 'EEE 4110', title: 'Control System Laboratory', prereq: 'EEE 2103, EEE 2301', cr: 1.0, cont: 3.0 },
+      { id: 'c50', trim: 10, sl: 50, code: 'EEE .....', title: 'Elective I Major', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c51', trim: 10, sl: 51, code: 'EEE 4901', title: 'Capstone Project I', prereq: '------', cr: 1.0, cont: 3.0 },
+      { id: 'c52', trim: 11, sl: 52, code: 'EEE .....', title: 'Elective I Major', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c53', trim: 11, sl: 53, code: 'EEE .....', title: 'Elective II Major', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c54', trim: 11, sl: 54, code: 'EEE .....', title: 'Elective II Major Laboratory', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c55', trim: 11, sl: 55, code: 'EEE .....', title: 'Elective I Minor', prereq: '------', cr: 1.0, cont: 3.0 },
+      { id: 'c56', trim: 11, sl: 56, code: 'EEE 4902', title: 'Capstone Project II', prereq: '------', cr: 2.0, cont: 3.0 },
+      { id: 'c57', trim: 12, sl: 57, code: 'EEE .....', title: 'Elective II Minor', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c58', trim: 12, sl: 58, code: 'EEE .....', title: 'Elective II Minor Laboratory', prereq: '------', cr: 1.0, cont: 3.0 },
+      { id: 'c59', trim: 12, sl: 59, code: 'GED 4001', title: 'Career Development and Entrepreneurship', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c60', trim: 12, sl: 60, code: 'EEE 4903', title: 'Capstone Project III', prereq: '------', cr: 3.0, cont: 3.0 },
+      { id: 'c61', trim: 12, sl: null, code: 'EEE 4904 / EEE 4905', title: 'Internship / Industrial Training', prereq: '------', cr: 0.0, cont: 0.0 }
+    ];
+
+    // Build lookup map from Sheet 2 Routine
+    const examByCode = new Map();
+    const routineGrid = {};
+    ROUTINE_ENTRIES.forEach(([trim, day, tNum, code, color]) => {
+      routineGrid[`${trim}-${day}-${tNum}`] = { code, color };
+      if (code) {
+        examByCode.set(code, { day: `Day ${day}`, timeSlot: `Time ${tNum}`, timing: TIME_MAP[`Time ${tNum}`], trim });
+      }
+    });
+
+    // Combine searchable catalog (all 61 curriculum + 8 routine-only elective codes)
+    const ALL_SEARCHABLE = [...CURRICULUM];
+    const existingCodes = new Set(CURRICULUM.map(c => c.code));
+    ROUTINE_ENTRIES.forEach(([trim, day, tNum, code]) => {
+      if (code && !existingCodes.has(code)) {
+        existingCodes.add(code);
+        ALL_SEARCHABLE.push({
+          id: `r-${code}`,
+          trim,
+          sl: null,
+          code,
+          title: 'Elective / Routine Course',
+          prereq: '------',
+          cr: 3.0,
+          cont: 3.0
+        });
+      }
+    });
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const MAX_SLOTS = 7;
+    let selectedIds = [];
+    try {
+      const saved = localStorage.getItem('uiu_eee_selected_ids');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          selectedIds = parsed.filter(id => ALL_SEARCHABLE.some(c => c.id === id)).slice(0, MAX_SLOTS);
+        }
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('uiu_eee_selected_ids', JSON.stringify(selectedIds));
+      } catch (_) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warn: 'bg-amber-600 text-white border-amber-500',
+        error: 'bg-rose-700 text-white border-rose-600'
+      };
+      el.className = `fixed bottom-4 right-4 z-50 max-w-sm rounded-xl px-4 py-3 text-sm font-medium shadow-lg border ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function addCourseById(id) {
+      if (selectedIds.includes(id)) {
+        showToast('Course is already in your planner.', 'warn');
+        return;
+      }
+      if (selectedIds.length >= MAX_SLOTS) {
+        showToast(`Maximum ${MAX_SLOTS} courses allowed. Remove one first.`, 'error');
+        return;
+      }
+      selectedIds.push(id);
+      saveState();
+      renderAll();
+      const course = ALL_SEARCHABLE.find(c => c.id === id);
+      showToast(`Added ${course ? course.code : 'course'} to planner.`, 'success');
+    }
+
+    function removeCourseById(id) {
+      selectedIds = selectedIds.filter(x => x !== id);
+      saveState();
+      renderAll();
+    }
+
+    function toggleCourseByCode(code) {
+      if (!code) return;
+      const found = ALL_SEARCHABLE.find(c => c.code === code);
+      if (!found) return;
+      if (selectedIds.includes(found.id)) {
+        removeCourseById(found.id);
+        showToast(`Removed ${code} from planner.`, 'info');
+      } else {
+        addCourseById(found.id);
+      }
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function renderSearchDropdown() {
+      const q = document.getElementById('course-search-input').value.trim().toLowerCase();
+      const trimVal = document.getElementById('planner-trim-filter').value;
+      const box = document.getElementById('search-results-box');
+
+      const filtered = ALL_SEARCHABLE.filter(c => {
+        if (trimVal !== 'all' && String(c.trim) !== trimVal) return false;
+        if (!q) return true;
+        return c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">No matching courses found.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(c => {
+        const isSel = selectedIds.includes(c.id);
+        const exam = examByCode.get(c.code);
+        const examBadge = exam
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${exam.day} • ${exam.timeSlot}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">No Exam</span>`;
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 hover:bg-slate-50 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-sm text-[#C25E3A]">${c.code}</span>
+                <span class="text-xs text-slate-500">Trim ${c.trim} • ${c.cr.toFixed(1)} Cr</span>
+                ${examBadge}
+              </div>
+              <p class="text-xs text-slate-600 truncate">${c.title}</p>
+            </div>
+            <button
+              data-action="${isSel ? 'remove' : 'add'}"
+              data-id="${c.id}"
+              class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                isSel
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                  : 'bg-[#C25E3A] text-white hover:bg-[#D47852]'
+              }"
+            >
+              ${isSel ? 'Remove' : '+ Add'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function computeConflicts() {
+      const selectedCourses = selectedIds.map(id => {
+        const c = ALL_SEARCHABLE.find(x => x.id === id);
+        const exam = examByCode.get(c.code) || null;
+        return { ...c, exam };
+      });
+
+      const dayCounts = {};
+      const slotCounts = {};
+      selectedCourses.forEach(item => {
+        if (!item.exam) return;
+        dayCounts[item.exam.day] = (dayCounts[item.exam.day] || 0) + 1;
+        const key = `${item.exam.day}|${item.exam.timeSlot}`;
+        slotCounts[key] = (slotCounts[key] || 0) + 1;
+      });
+
+      let hasTimeConflict = false;
+      let hasSameDay = false;
+
+      const enriched = selectedCourses.map(item => {
+        if (!item.exam) {
+          return { ...item, conflictType: 'none', conflictLabel: 'No Exam' };
+        }
+        const key = `${item.exam.day}|${item.exam.timeSlot}`;
+        if (slotCounts[key] > 1) {
+          hasTimeConflict = true;
+          return { ...item, conflictType: 'time', conflictLabel: 'TIME CONFLICT!' };
+        }
+        if (dayCounts[item.exam.day] > 1) {
+          hasSameDay = true;
+          return { ...item, conflictType: 'day', conflictLabel: 'Same Day (Diff Time)' };
+        }
+        return { ...item, conflictType: 'ok', conflictLabel: 'OK' };
+      });
+
+      return { enriched, hasTimeConflict, hasSameDay, dayCounts, slotCounts };
+    }
+
+    function renderPlanner() {
+      const { enriched, hasTimeConflict, hasSameDay } = computeConflicts();
+
+      // KPIs
+      document.getElementById('kpi-count').textContent = `${enriched.length} / ${MAX_SLOTS}`;
+      const totalCr = enriched.reduce((acc, c) => acc + (c.cr || 0), 0);
+      document.getElementById('kpi-credits').textContent = totalCr.toFixed(1);
+      document.getElementById('selected-badge').textContent = `${enriched.length} Selected`;
+
+      const statusEl = document.getElementById('kpi-status');
+      const cardEl = document.getElementById('kpi-status-card');
+      const iconEl = document.getElementById('kpi-status-icon');
+
+      if (enriched.length === 0) {
+        statusEl.textContent = 'No Courses Selected';
+        statusEl.className = 'text-lg sm:text-xl font-extrabold text-slate-600 mt-1';
+        cardEl.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center';
+      } else if (hasTimeConflict) {
+        statusEl.textContent = 'TIME CONFLICT!';
+        statusEl.className = 'text-lg sm:text-xl font-extrabold text-rose-700 mt-1';
+        cardEl.className = 'bg-rose-50 rounded-2xl border border-rose-300 p-4 shadow-sm flex items-center justify-between';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center';
+      } else if (hasSameDay) {
+        statusEl.textContent = 'Same-Day Exams';
+        statusEl.className = 'text-lg sm:text-xl font-extrabold text-amber-800 mt-1';
+        cardEl.className = 'bg-amber-50 rounded-2xl border border-amber-300 p-4 shadow-sm flex items-center justify-between';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center';
+      } else {
+        statusEl.textContent = 'All Clear';
+        statusEl.className = 'text-lg sm:text-xl font-extrabold text-emerald-700 mt-1';
+        cardEl.className = 'bg-emerald-50 rounded-2xl border border-emerald-300 p-4 shadow-sm flex items-center justify-between';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center';
+      }
+
+      // Selected Table
+      const tbody = document.getElementById('selected-tbody');
+      if (enriched.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="py-8 px-4 text-center text-slate-400 text-sm">
+              No courses selected yet. Search above or click <strong>Load Trimester 6 Sample</strong> to test conflict detection.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = enriched.map((c, idx) => {
+          const badgeClass =
+            c.conflictType === 'time' ? 'bg-rose-100 text-rose-800 border-rose-300' :
+            c.conflictType === 'day' ? 'bg-amber-100 text-amber-800 border-amber-300' :
+            c.conflictType === 'ok' ? 'bg-emerald-100 text-emerald-800 border-emerald-300' :
+            'bg-slate-100 text-slate-600 border-slate-200';
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-500">Course ${idx + 1}</td>
+              <td class="py-2.5 px-3 font-bold text-[#C25E3A]">${c.code}</td>
+              <td class="py-2.5 px-3 text-slate-700">${c.title}</td>
+              <td class="py-2.5 px-3 text-right">${c.trim}</td>
+              <td class="py-2.5 px-3 text-right">${c.cr.toFixed(1)}</td>
+              <td class="py-2.5 px-3 text-center font-semibold">${c.exam ? c.exam.day : 'No Exam'}</td>
+              <td class="py-2.5 px-3 text-center">${c.exam ? c.exam.timeSlot : '-'}</td>
+              <td class="py-2.5 px-3 text-center text-xs text-slate-600">${c.exam ? c.exam.timing : '-'}</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}">${c.conflictLabel}</span>
+              </td>
+              <td class="py-2.5 px-3 text-center">
+                <button data-action="remove" data-id="${c.id}" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Personal Exam Schedule Matrix (Day 1..7 x Time 1..3)
+      const mBody = document.getElementById('matrix-tbody');
+      let mHtml = '';
+      for (let d = 1; d <= 7; d++) {
+        const dayStr = `Day ${d}`;
+        const dayItems = enriched.filter(c => c.exam && c.exam.day === dayStr);
+        const dayCnt = dayItems.length;
+        const dayBadge = dayCnt > 1
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">${dayCnt} Exams</span>`
+          : `<span class="text-slate-700 font-semibold">${dayCnt}</span>`;
+
+        mHtml += `<tr class="hover:bg-slate-50"><td class="py-2.5 px-3 text-center font-bold text-[#C25E3A] bg-slate-50">${dayStr}</td>`;
+        for (let t = 1; t <= 3; t++) {
+          const tStr = `Time ${t}`;
+          const matches = dayItems.filter(c => c.exam.timeSlot === tStr);
+          if (matches.length === 0) {
+            mHtml += `<td class="py-2.5 px-3 text-center text-slate-300">—</td>`;
+          } else if (matches.length > 1) {
+            mHtml += `<td class="py-2.5 px-3 text-center bg-rose-50 border border-rose-200">
+              <div class="text-xs font-extrabold text-rose-700">CONFLICT (${matches.length})</div>
+              <div class="text-[11px] font-semibold text-rose-600">${matches.map(m => m.code).join(' & ')}</div>
+            </td>`;
+          } else {
+            mHtml += `<td class="py-2.5 px-3 text-center bg-orange-50">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-[#C25E3A] text-white text-xs font-bold">${matches[0].code}</span>
+            </td>`;
+          }
+        }
+        mHtml += `<td class="py-2.5 px-3 text-right">${dayBadge}</td></tr>`;
+      }
+      mBody.innerHTML = mHtml;
+    }
+
+    function renderFullRoutine() {
+      const q = document.getElementById('routine-search-input').value.trim().toLowerCase();
+      const selectedCodes = new Set(selectedIds.map(id => ALL_SEARCHABLE.find(c => c.id === id)?.code));
+      const tbl = document.getElementById('full-routine-table');
+
+      let html = '<thead><tr class="border-b border-slate-300">';
+      html += '<th rowspan="2" class="p-2 bg-slate-100 border-r-2 border-slate-400 font-bold text-slate-700">Trim.</th>';
+      for (let d = 1; d <= 7; d++) {
+        const isOdd = d % 2 === 1;
+        const hdrCls = isOdd ? 'bg-orange-100 text-[#9A3412]' : 'bg-emerald-100 text-emerald-900';
+        html += `<th colspan="3" class="p-1.5 border-r-2 border-slate-400 font-bold ${hdrCls}">Day ${d}</th>`;
+      }
+      html += '</tr><tr class="border-b-2 border-slate-400 text-[11px]">';
+      for (let d = 1; d <= 7; d++) {
+        const isOdd = d % 2 === 1;
+        const subCls = isOdd ? 'bg-orange-50 text-[#9A3412]' : 'bg-emerald-50 text-emerald-800';
+        html += `<th class="p-1 border-r border-slate-300 ${subCls}">T1</th><th class="p-1 border-r border-slate-300 ${subCls}">T2</th><th class="p-1 border-r-2 border-slate-400 ${subCls}">T3</th>`;
+      }
+      html += '</tr></thead><tbody>';
+
+      for (let trim = 1; trim <= 12; trim++) {
+        html += `<tr class="border-b border-slate-300"><td class="p-2 font-bold bg-slate-100 border-r-2 border-slate-400 text-slate-700">${trim}</td>`;
+        for (let d = 1; d <= 7; d++) {
+          const isOdd = d % 2 === 1;
+          for (let t = 1; t <= 3; t++) {
+            const entry = routineGrid[`${trim}-${d}-${t}`] || { code: '' };
+            const hasCode = Boolean(entry.code);
+            const isEEE = hasCode && entry.code.startsWith('EEE');
+            const cellBg = isEEE
+              ? 'bg-sky-200 text-sky-950'
+              : (isOdd
+                ? (hasCode ? 'bg-orange-200/75 text-[#7C2D12]' : 'bg-orange-50/70 text-slate-400')
+                : (hasCode ? 'bg-emerald-200/75 text-emerald-950' : 'bg-emerald-50/70 text-slate-400'));
+            const isMatch = q && entry.code && entry.code.toLowerCase().includes(q);
+            const isSel = entry.code && selectedCodes.has(entry.code);
+            const borderRight = t === 3 ? 'border-r-2 border-slate-400' : 'border-r border-slate-300';
+            const ringCls = isSel ? 'ring-2 ring-inset ring-[#C25E3A]' : (isMatch ? 'ring-2 ring-inset ring-rose-600' : '');
+            const cursorCls = hasCode ? 'cursor-pointer hover:opacity-85' : '';
+            html += `<td data-routine-code="${entry.code}" class="p-1.5 font-bold ${cellBg} ${borderRight} ${ringCls} ${cursorCls}">${entry.code}</td>`;
+          }
+        }
+        html += '</tr>';
+      }
+      html += '</tbody>';
+      tbl.innerHTML = html;
+    }
+
+    function renderCurriculum() {
+      const q = document.getElementById('curr-search-input').value.trim().toLowerCase();
+      const trimVal = document.getElementById('curr-trim-filter').value;
+      const tbody = document.getElementById('curriculum-tbody');
+
+      const filtered = CURRICULUM.filter(c => {
+        if (trimVal !== 'all' && String(c.trim) !== trimVal) return false;
+        if (!q) return true;
+        return (
+          c.code.toLowerCase().includes(q) ||
+          c.title.toLowerCase().includes(q) ||
+          c.prereq.toLowerCase().includes(q)
+        );
+      });
+
+      tbody.innerHTML = filtered.map(c => {
+        const exam = examByCode.get(c.code);
+        const isSel = selectedIds.includes(c.id);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 text-right font-semibold text-slate-600">${c.trim}</td>
+            <td class="py-2 px-3 text-right text-slate-400">${c.sl ?? '-'}</td>
+            <td class="py-2 px-3 font-bold text-[#C25E3A]">${c.code}</td>
+            <td class="py-2 px-3 text-slate-800">${c.title}</td>
+            <td class="py-2 px-3 text-xs text-slate-500">${c.prereq}</td>
+            <td class="py-2 px-3 text-right">${c.cr ? c.cr.toFixed(1) : '-'}</td>
+            <td class="py-2 px-3 text-center">
+              ${exam
+                ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Yes</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">No</span>'}
+            </td>
+            <td class="py-2 px-3 text-center text-xs font-medium text-slate-700">
+              ${exam ? `${exam.day} • ${exam.timeSlot}` : '-'}
+            </td>
+            <td class="py-2 px-3 text-center">
+              <button
+                data-action="${isSel ? 'remove' : 'add'}"
+                data-id="${c.id}"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                  isSel
+                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'bg-[#C25E3A] text-white hover:bg-[#D47852]'
+                }"
+              >
+                ${isSel ? 'Added' : '+ Add'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderSearchDropdown();
+      renderPlanner();
+      renderFullRoutine();
+      renderCurriculum();
+    }
+
+    // =========================================================================
+    // INIT & EVENT LISTENERS
+    // =========================================================================
+    function initFilters() {
+      const selects = [
+        document.getElementById('planner-trim-filter'),
+        document.getElementById('curr-trim-filter')
+      ];
+      selects.forEach(sel => {
+        for (let t = 1; t <= 12; t++) {
+          const opt = document.createElement('option');
+          opt.value = String(t);
+          opt.textContent = `Trimester ${t}`;
+          sel.appendChild(opt);
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-[#C25E3A] shadow-sm whitespace-nowrap'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-orange-50 hover:bg-white/10 whitespace-nowrap';
+      });
+      ['planner', 'routine', 'curriculum'].forEach(name => {
+        document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== tabName);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initFilters();
+      renderAll();
+      if (window.lucide) window.lucide.createIcons();
+
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Search & filters
+      document.getElementById('course-search-input').addEventListener('input', renderSearchDropdown);
+      document.getElementById('planner-trim-filter').addEventListener('change', renderSearchDropdown);
+      document.getElementById('routine-search-input').addEventListener('input', renderFullRoutine);
+      document.getElementById('curr-search-input').addEventListener('input', renderCurriculum);
+      document.getElementById('curr-trim-filter').addEventListener('change', renderCurriculum);
+
+      // Quick actions
+      document.getElementById('btn-sample-t6').addEventListener('click', () => {
+        selectedIds = ['c26', 'c27', 'c29', 'c30', 'c25'];
+        saveState();
+        renderAll();
+        showToast('Loaded Trimester 6 sample courses.', 'success');
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        selectedIds = [];
+        saveState();
+        renderAll();
+        showToast('Cleared all selected courses.', 'info');
+      });
+
+      // Delegated Add/Remove clicks across Planner, Search Box, and Curriculum
+      document.body.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (btn) {
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+          if (action === 'add') addCourseById(id);
+          if (action === 'remove') removeCourseById(id);
+          return;
+        }
+        const cell = e.target.closest('td[data-routine-code]');
+        if (cell && cell.dataset.routineCode) {
+          toggleCourseByCode(cell.dataset.routineCode);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
