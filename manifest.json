@@ -1,0 +1,25 @@
+{
+  "name": "UIU EEE Exam Planner",
+  "short_name": "EEE Planner",
+  "description": "Course Planner, Exam Conflict Checker, Spring 2027 Routine & Degree Progress Tracker for UIU EEE.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF7ED",
+  "theme_color": "#C25E3A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
