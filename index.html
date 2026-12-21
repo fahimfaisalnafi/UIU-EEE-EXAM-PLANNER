@@ -55,6 +55,9 @@
           <button id="tab-btn-routine" data-tab="routine" class="tab-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-orange-50 hover:bg-white/10 whitespace-nowrap">
             Full Routine
           </button>
+          <button id="tab-btn-classroutine" data-tab="classroutine" class="tab-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-orange-50 hover:bg-white/10 whitespace-nowrap">
+            Class Routine
+          </button>
           <button id="tab-btn-curriculum" data-tab="curriculum" class="tab-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-orange-50 hover:bg-white/10 whitespace-nowrap">
             Curriculum
           </button>
@@ -253,6 +256,130 @@
           <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">T2: Time 2</span>
           <span class="px-2.5 py-1 rounded bg-slate-100 font-semibold">T3: Time 3</span>
           <span class="px-2.5 py-1 rounded bg-sky-200 text-sky-950 font-semibold">EEE Courses Highlighted</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: UPCOMING CLASS ROUTINE (FALL 2026) ==================== -->
+    <section id="tab-classroutine" class="hidden space-y-4">
+
+      <!-- Top Summary KPIs & Quick Actions -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Upcoming Class Routine <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-[#9A3412] ml-1 align-middle">Fall 2026</span></h2>
+          <p class="text-xs text-slate-500 mt-0.5">Select courses on the left, pick a section on the right, and view your weekly class routine below.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cr-kpi-count" class="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200 text-xs font-bold text-[#C25E3A]">0 Courses</span>
+          <span id="cr-kpi-credits" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">0.0 Cr</span>
+          <span id="cr-kpi-clash" class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600">No Sections</span>
+          <button id="btn-cr-sync-planner" type="button" class="px-3 py-1.5 rounded-lg bg-[#C25E3A] hover:bg-[#D47852] text-white text-xs font-semibold transition">
+            Sync from Planner
+          </button>
+          <button id="btn-cr-clear" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-xs font-semibold border border-slate-200 transition">
+            Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Side-by-Side: Course Picker + Section Selector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <!-- Left: Search & Pick Courses -->
+        <div class="lg:col-span-5 min-w-0 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">1. Select Courses (63 Offered)</h3>
+            <p class="text-xs text-slate-500">Tap a course to load all its available sections.</p>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap gap-2">
+            <div class="relative flex-1 min-w-[160px]">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="cr-search-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Search code, title, or faculty..."
+                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 focus:border-[#C25E3A] focus:ring-2 focus:ring-[#C25E3A]/20 outline-none text-xs sm:text-sm bg-slate-50 focus:bg-white transition"
+              />
+            </div>
+            <select id="cr-type-filter" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-700 focus:border-[#C25E3A] outline-none">
+              <option value="all">All</option>
+              <option value="theory">Theory</option>
+              <option value="lab">Lab</option>
+            </select>
+          </div>
+          <div id="cr-course-list" class="flex-1 max-h-80 lg:max-h-[26rem] overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 bg-white"></div>
+        </div>
+
+        <!-- Right: Pick Section for Each Selected Course -->
+        <div class="lg:col-span-7 min-w-0 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-4 py-3 bg-[#C25E3A] text-white flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold">2. Choose Sections for Your Courses</h3>
+            <span id="cr-selected-badge" class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full font-semibold">0 Selected</span>
+          </div>
+          <div id="cr-sections-panel" class="p-3 sm:p-4 space-y-3 flex-1 max-h-[28rem] overflow-y-auto bg-slate-50/40"></div>
+        </div>
+      </div>
+
+      <!-- Weekly Visual Timetable (Sat, Sun, Tue, Wed) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 bg-[#D47852] text-white flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold">3. My Weekly Class Routine (Sat / Sun / Tue / Wed)</h3>
+            <p class="text-[11px] text-orange-50">Auto-updates as you pick sections above. Overlapping classes are flagged in red.</p>
+          </div>
+          <button id="btn-cr-print" type="button" class="px-3 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition">
+            Print / Save PDF
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse min-w-[780px] text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider border-b-2 border-slate-300">
+                <th class="py-2.5 px-3 text-center w-36 border-r border-slate-300">Time Slot</th>
+                <th class="py-2.5 px-3 text-center border-r border-slate-300 bg-orange-50 text-[#9A3412]">Saturday</th>
+                <th class="py-2.5 px-3 text-center border-r border-slate-300 bg-emerald-50 text-emerald-900">Sunday</th>
+                <th class="py-2.5 px-3 text-center border-r border-slate-300 bg-orange-50 text-[#9A3412]">Tuesday</th>
+                <th class="py-2.5 px-3 text-center bg-emerald-50 text-emerald-900">Wednesday</th>
+              </tr>
+            </thead>
+            <tbody id="cr-weekly-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <div id="cr-tba-box" class="hidden px-4 py-2.5 bg-amber-50 border-t border-amber-200 text-xs text-amber-900"></div>
+
+        <!-- Compact Legend -->
+        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+          <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-200">EEE Theory</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-200">Lab Course</span>
+          <span class="px-2 py-0.5 rounded bg-orange-100 text-[#9A3412] border border-orange-200">GED / Non-EEE</span>
+          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300">Time Clash</span>
+        </div>
+      </div>
+
+      <!-- Compact Selected Sections Summary Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-bold text-slate-800">Selected Sections Summary</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[700px] text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] font-bold uppercase border-b border-slate-200">
+                <th class="py-2 px-3">Code</th>
+                <th class="py-2 px-3">Course Title</th>
+                <th class="py-2 px-3 text-center">Sec</th>
+                <th class="py-2 px-3 text-center">Day</th>
+                <th class="py-2 px-3 text-center">Time</th>
+                <th class="py-2 px-3">Room</th>
+                <th class="py-2 px-3 text-center">Faculty</th>
+                <th class="py-2 px-3 text-right">Cr.</th>
+                <th class="py-2 px-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="cr-summary-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1156,12 +1283,376 @@
       }
     }
 
+    // =========================================================================
+    // UPCOMING CLASS ROUTINE (Fall 2026 — ClassRoutine_Fall_2026.pdf)
+    // =========================================================================
+    const CLASS_ROUTINE_DATA = [{"code": "ACT 111", "title": "Financial and Managerial Accounting", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "BDS 1201", "title": "History of the Emergence of Bangladesh", "sec": "G", "cr": 2.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "BDS 1201", "title": "History of the Emergence of Bangladesh", "sec": "H", "cr": 2.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "BDS 1201", "title": "History of the Emergence of Bangladesh", "sec": "I", "cr": 2.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "BDS 1201", "title": "History of the Emergence of Bangladesh", "sec": "J", "cr": 2.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "BDS 1201", "title": "History of the Emergence of Bangladesh", "sec": "K", "cr": 2.0, "room": "", "day": "Sat T", "time": "01:51 PM - 03:10 PM", "faculty": ""}, {"code": "CHE 2101", "title": "Chemistry", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "09:51 AM - 11:10 AM", "faculty": "MASq"}, {"code": "CHE 2101", "title": "Chemistry", "sec": "B", "cr": 3.0, "room": "", "day": "Sat T", "time": "03:11 PM - 04:30 PM", "faculty": "MASq"}, {"code": "CHE 2102", "title": "Chemistry Laboratory", "sec": "A", "cr": 1.0, "room": "509 (Phy/Chem Lab)", "day": "Wed", "time": "02:00 PM - 04:30 PM", "faculty": "MASq"}, {"code": "CHE 2102", "title": "Chemistry Laboratory", "sec": "B", "cr": 1.0, "room": "509 (Phy/Chem Lab)", "day": "Wed", "time": "08:30 AM - 11:00 AM", "faculty": "MASq"}, {"code": "ECO 2101", "title": "Economics", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "EEE 1001", "title": "Electrical Circuits I", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": "MRK"}, {"code": "EEE 1001", "title": "Electrical Circuits I", "sec": "B", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": "MRK"}, {"code": "EEE 1001", "title": "Electrical Circuits I", "sec": "C", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": "MdMoIm"}, {"code": "EEE 1001", "title": "Electrical Circuits I", "sec": "D", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": "KaAn"}, {"code": "EEE 1001", "title": "Electrical Circuits I", "sec": "E", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": "SMB"}, {"code": "EEE 1001", "title": "Electrical Circuits I", "sec": "F", "cr": 3.0, "room": "", "day": "S W", "time": "03:11 PM - 04:30 PM", "faculty": "LOR"}, {"code": "EEE 1003", "title": "Electrical Circuits II", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": "KAM"}, {"code": "EEE 1003", "title": "Electrical Circuits II", "sec": "B", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "EEE 1003", "title": "Electrical Circuits II", "sec": "C", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": "MdMoIm"}, {"code": "EEE 1003", "title": "Electrical Circuits II", "sec": "D", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": "LOR"}, {"code": "EEE 1003", "title": "Electrical Circuits II", "sec": "E", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": "KAM"}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "C", "cr": 1.0, "room": "505 (Circuit Lab)", "day": "Sun", "time": "02:00 PM - 04:30 PM", "faculty": "NAD"}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "D", "cr": 1.0, "room": "504 (Circuit Lab)", "day": "Wed", "time": "02:00 PM - 04:30 PM", "faculty": "MAMA"}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "E", "cr": 1.0, "room": "505 (Circuit Lab)", "day": "Sat", "time": "02:00 PM - 04:30 PM", "faculty": "NAD"}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "F", "cr": 1.0, "room": "504 (Circuit Lab)", "day": "Sat", "time": "08:30 AM - 11:00 AM", "faculty": "LOR"}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "G", "cr": 1.0, "room": "504 (Circuit Lab)", "day": "Tue", "time": "02:00 PM - 04:30 PM", "faculty": ""}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "H", "cr": 1.0, "room": "504 (Circuit Lab)", "day": "Tue", "time": "11:11 AM - 01:40 PM", "faculty": "LOR"}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "A", "cr": 1.0, "room": "504 (Circuit Lab)", "day": "Sun", "time": "02:00 PM - 04:30 PM", "faculty": "SMB"}, {"code": "EEE 1004", "title": "Electrical Circuits Laboratory", "sec": "B", "cr": 1.0, "room": "504 (Circuit Lab)", "day": "Sat", "time": "02:00 PM - 04:30 PM", "faculty": "MAMA"}, {"code": "EEE 2000", "title": "Simulation Laboratory", "sec": "A", "cr": 1.0, "room": "626 (Computer Lab)", "day": "Sat", "time": "02:00 PM - 04:30 PM", "faculty": ""}, {"code": "EEE 2000", "title": "Simulation Laboratory", "sec": "B", "cr": 1.0, "room": "626 (Computer Lab)", "day": "Sun", "time": "11:11 AM - 01:40 PM", "faculty": ""}, {"code": "EEE 2101", "title": "Electronics I", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": "NAD"}, {"code": "EEE 2103", "title": "Electronics II", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": "KaAn"}, {"code": "EEE 2103", "title": "Electronics II", "sec": "B", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "EEE 2104", "title": "Electronics Laboratory", "sec": "A", "cr": 1.0, "room": "825 (Digital Lab)", "day": "Sun", "time": "02:00 PM - 04:30 PM", "faculty": "KaAn"}, {"code": "EEE 2104", "title": "Electronics Laboratory", "sec": "B", "cr": 1.0, "room": "825 (Digital Lab)", "day": "Sat", "time": "08:30 AM - 11:00 AM", "faculty": "MdMoIm"}, {"code": "EEE 2105", "title": "Digital Electronics", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": "SdM"}, {"code": "EEE 2106", "title": "Digital Electronics Laboratory", "sec": "A", "cr": 1.0, "room": "505 (Circuit Lab)", "day": "Wed", "time": "02:00 PM - 04:30 PM", "faculty": "SdM"}, {"code": "EEE 2200", "title": "Electrical Wiring and Drafting", "sec": "A", "cr": 1.0, "room": "926 (Computer Lab)", "day": "Sat", "time": "02:00 PM - 04:30 PM", "faculty": "MJUn"}, {"code": "EEE 2201", "title": "Energy Conversion I", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": "HB"}, {"code": "EEE 2203", "title": "Energy Conversion II", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": "IA"}, {"code": "EEE 2204", "title": "Energy Conversion Laboratory", "sec": "A", "cr": 1.0, "room": "502 (Machine Lab)", "day": "Tue", "time": "02:00 PM - 04:30 PM", "faculty": ""}, {"code": "EEE 2301", "title": "Signals and Linear Systems", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": "RM"}, {"code": "EEE 2301", "title": "Signals and Linear Systems", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "01:51 PM - 03:10 PM", "faculty": "RM"}, {"code": "EEE 2401", "title": "Structured Programming Language", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": "SMB"}, {"code": "EEE 2402", "title": "Structured Programming Language Laboratory", "sec": "y A", "cr": 1.0, "room": "627 (Computer Lab)", "day": "Tue", "time": "02:00 PM - 04:30 PM", "faculty": "MdMoIm"}, {"code": "EEE 3107", "title": "Electrical Properties of Materials", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "09:51 AM - 11:10 AM", "faculty": "IBC"}, {"code": "EEE 3205", "title": "Power System", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": "BKM"}, {"code": "EEE 3206", "title": "Power System Laboratory", "sec": "A", "cr": 1.0, "room": "532 (Computer Lab)", "day": "Tue", "time": "08:30 AM - 11:00 AM", "faculty": "HB"}, {"code": "EEE 3206", "title": "Power System Laboratory", "sec": "B", "cr": 1.0, "room": "626 (Computer Lab)", "day": "Sun", "time": "08:30 AM - 11:00 AM", "faculty": "HB"}, {"code": "EEE 3207", "title": "Power Electronics", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": "IA"}, {"code": "EEE 3207", "title": "Power Electronics", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": "IA"}, {"code": "EEE 3208", "title": "Power Electronics Laboratory", "sec": "A", "cr": 1.0, "room": "503 (Communication Lab)", "day": "Tue", "time": "02:00 PM - 04:30 PM", "faculty": "SuMo"}, {"code": "EEE 3208", "title": "Power Electronics Laboratory", "sec": "B", "cr": 1.0, "room": "503 (Communication Lab)", "day": "Sat", "time": "08:30 AM - 11:00 AM", "faculty": "IA"}, {"code": "EEE 3303", "title": "Probability, Statistics and Random Variables", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": "NAD"}, {"code": "EEE 3305", "title": "Engineering Electromagnetics", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": "MAMA"}, {"code": "EEE 3307", "title": "Communication Theory", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "EEE 3308", "title": "Communication Laboratory", "sec": "A", "cr": 1.0, "room": "501 (Circuit Lab)", "day": "Wed", "time": "02:00 PM - 04:30 PM", "faculty": "KAM"}, {"code": "EEE 3308", "title": "Communication Laboratory", "sec": "B", "cr": 1.0, "room": "501 (Circuit Lab)", "day": "Sun", "time": "11:11 AM - 01:40 PM", "faculty": ""}, {"code": "EEE 3309", "title": "Digital Signal Processing", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": "BKM"}, {"code": "EEE 3310", "title": "Digital Signal Processing Laboratory", "sec": "A", "cr": 1.0, "room": "626 (Computer Lab)", "day": "Sun", "time": "02:00 PM - 04:30 PM", "faculty": "BKM"}, {"code": "EEE 3310", "title": "Digital Signal Processing Laboratory", "sec": "B", "cr": 1.0, "room": "626 (Computer Lab)", "day": "Tue", "time": "08:30 AM - 11:00 AM", "faculty": "BKM"}, {"code": "EEE 3400", "title": "Numerical Techniques Laboratory", "sec": "A", "cr": 1.0, "room": "626 (Computer Lab)", "day": "Sat", "time": "08:30 AM - 11:00 AM", "faculty": "KAM"}, {"code": "EEE 3400", "title": "Numerical Techniques Laboratory", "sec": "B", "cr": 1.0, "room": "626 (Computer Lab)", "day": "Wed", "time": "11:11 AM - 01:40 PM", "faculty": "SMLK"}, {"code": "EEE 3403", "title": "Microprocessor and Interfacing", "sec": "A", "cr": 3.0, "room": "531 (Embedded System Lab)", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": "SMLK"}, {"code": "EEE 3404", "title": "Microprocessor and Interfacing Laboratory", "sec": "A", "cr": 1.0, "room": "531 (Embedded System Lab)", "day": "Sun", "time": "02:00 PM - 04:30 PM", "faculty": "SMLK"}, {"code": "EEE 4109", "title": "Control System", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": "MKMR"}, {"code": "EEE 4110", "title": "Control System Laboratory", "sec": "A", "cr": 1.0, "room": "522 (Computer Lab)", "day": "Tue", "time": "02:00 PM - 04:30 PM", "faculty": "MKMR"}, {"code": "EEE 4115", "title": "Optoelectronics", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": "IBC"}, {"code": "EEE 4115", "title": "Optoelectronics", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "01:51 PM - 03:10 PM", "faculty": "IBC"}, {"code": "EEE 4117", "title": "Analog Integrated Circuits", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": "MdHn"}, {"code": "EEE 4117", "title": "Analog Integrated Circuits", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": "MdHn"}, {"code": "EEE 4121", "title": "VLSI Design", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": "MdHn"}, {"code": "EEE 4122", "title": "VLSI Design Laboratory", "sec": "A", "cr": 1.0, "room": "532 (Computer Lab)", "day": "Wed", "time": "11:11 AM - 01:40 PM", "faculty": "SMB"}, {"code": "EEE 4122", "title": "VLSI Design Laboratory", "sec": "B", "cr": 1.0, "room": "532 (Computer Lab)", "day": "Wed", "time": "02:00 PM - 04:30 PM", "faculty": "MdHn"}, {"code": "EEE 4217", "title": "Power System Protection", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": "MFK"}, {"code": "EEE 4217", "title": "Power System Protection", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "01:51 PM - 03:10 PM", "faculty": "MFK"}, {"code": "EEE 4218", "title": "Power System Protection Laboratory", "sec": "B", "cr": 1.0, "room": "502 (Machine Lab)", "day": "Sat", "time": "08:30 AM - 11:00 AM", "faculty": "MJUn"}, {"code": "EEE 4218", "title": "Power System Protection Laboratory", "sec": "A", "cr": 1.0, "room": "532 (Computer Lab)", "day": "Wed", "time": "08:30 AM - 11:00 AM", "faculty": "HB"}, {"code": "EEE 4223", "title": "Renewable Energy", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "02:00 PM - 04:30 PM", "faculty": "SAC"}, {"code": "EEE 4317", "title": "Mobile Cellular Communication", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": "RM"}, {"code": "EEE 4411", "title": "Computer Architecture", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "EEE 4521", "title": "Embedded Machine Learning", "sec": "A", "cr": 3.0, "room": "531 (Embedded System Lab)", "day": "Sat T", "time": "09:51 AM - 11:10 AM", "faculty": "SMLK"}, {"code": "EEE 4901", "title": "Capstone Project I", "sec": "A", "cr": 1.0, "room": "426 (Computer Lab)", "day": "Sat", "time": "08:30 AM - 11:00 AM", "faculty": "MKMR"}, {"code": "EEE 4902", "title": "Capstone Project II", "sec": "A", "cr": 2.0, "room": "", "day": "TBA", "time": "TBA", "faculty": ""}, {"code": "EEE 4903", "title": "Capstone Project III", "sec": "A", "cr": 3.0, "room": "522 (Computer Lab)", "day": "Sun", "time": "02:00 PM - 04:30 PM", "faculty": "SdM"}, {"code": "ENG 1011", "title": "English I", "sec": "J", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "ENG 1011", "title": "English I", "sec": "K", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "ENG 1011", "title": "English I", "sec": "L", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "ENG 1011", "title": "English I", "sec": "M", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "ENG 1011", "title": "English I", "sec": "N", "cr": 3.0, "room": "", "day": "Sat T", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "ENG 1013", "title": "English II", "sec": "E", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "ENG 1013", "title": "English II", "sec": "G", "cr": 3.0, "room": "", "day": "S W", "time": "01:51 PM - 03:10 PM", "faculty": ""}, {"code": "ENG 1013", "title": "English II", "sec": "H", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "ENG 1013", "title": "English II", "sec": "I", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "ENG 1013", "title": "English II", "sec": "J", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "GED 4000", "title": "Entrepreneurship and Career Laboratory", "sec": "A", "cr": 1.0, "room": "", "day": "Sat", "time": "08:30 AM - 11:00 AM", "faculty": "MKB"}, {"code": "IPE 4101", "title": "Industrial Production Engineering", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "MAT 1101", "title": "Calculus I", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "MAT 1101", "title": "Calculus I", "sec": "C", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "MAT 1101", "title": "Calculus I", "sec": "D", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "MAT 1101", "title": "Calculus I", "sec": "E", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "MAT 1101", "title": "Calculus I", "sec": "F", "cr": 3.0, "room": "", "day": "Sat T", "time": "01:51 PM - 03:10 PM", "faculty": ""}, {"code": "MAT 1101", "title": "Calculus I", "sec": "B", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "MAT 1103", "title": "Calculus II", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "MAT 1103", "title": "Calculus II", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "MAT 1103", "title": "Calculus II", "sec": "C", "cr": 3.0, "room": "", "day": "Sat T", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "MAT 1103", "title": "Calculus II", "sec": "D", "cr": 3.0, "room": "", "day": "Sat T", "time": "08:30 AM - 09:50 AM", "faculty": ""}, {"code": "MAT 1103", "title": "Calculus II", "sec": "E", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "MAT 1103", "title": "Calculus II", "sec": "F", "cr": 3.0, "room": "", "day": "Sat T", "time": "01:51 PM - 03:10 PM", "faculty": ""}, {"code": "MAT 2105", "title": "Linear Algebra and Differential Equations", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "MAT 2105", "title": "Linear Algebra and Differential Equations", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "03:11 PM - 04:30 PM", "faculty": ""}, {"code": "MAT 2107", "title": "Complex Variables, Fourier and Laplace Transforms", "sec": "sforAms", "cr": 3.0, "room": "", "day": "S W", "time": "08:30 AM - 09:50 AM", "faculty": "MAMA"}, {"code": "MAT 2109", "title": "Coordinate Geometry and Vector Analysis", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "MAT 2109", "title": "Coordinate Geometry and Vector Analysis", "sec": "B", "cr": 3.0, "room": "", "day": "Sat T", "time": "11:11 AM - 12:30 PM", "faculty": ""}, {"code": "PHY 1101", "title": "Physics I", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "PHY 1101", "title": "Physics I", "sec": "B", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "PHY 1101", "title": "Physics I", "sec": "C", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "PHY 1101", "title": "Physics I", "sec": "D", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "PHY 1101", "title": "Physics I", "sec": "E", "cr": 3.0, "room": "", "day": "S W", "time": "12:31 PM - 01:50 PM", "faculty": ""}, {"code": "PHY 1103", "title": "Physics II", "sec": "A", "cr": 3.0, "room": "", "day": "S W", "time": "09:51 AM - 11:10 AM", "faculty": ""}, {"code": "PHY 1103", "title": "Physics II", "sec": "B", "cr": 3.0, "room": "", "day": "S W", "time": "01:51 PM - 03:10 PM", "faculty": ""}, {"code": "PHY 1104", "title": "Physics Laboratory", "sec": "A", "cr": 1.0, "room": "510 (Physics Lab)", "day": "Tue", "time": "02:00 PM - 04:30 PM", "faculty": ""}, {"code": "PHY 1104", "title": "Physics Laboratory", "sec": "B", "cr": 1.0, "room": "510 (Physics Lab)", "day": "Wed", "time": "11:11 AM - 01:40 PM", "faculty": ""}, {"code": "SOC 3101", "title": "Society, Environment and Engineering Ethics", "sec": "A", "cr": 3.0, "room": "", "day": "Sat T", "time": "12:31 PM - 01:50 PM", "faculty": ""}];
+
+    const CR_STORAGE_KEY = 'uiu_eee_class_sections_v1';
+    const CR_TIME_ROWS = [
+      '08:30 AM - 09:50 AM',
+      '08:30 AM - 11:00 AM',
+      '09:51 AM - 11:10 AM',
+      '11:11 AM - 12:30 PM',
+      '11:11 AM - 01:40 PM',
+      '12:31 PM - 01:50 PM',
+      '01:51 PM - 03:10 PM',
+      '02:00 PM - 04:30 PM',
+      '03:11 PM - 04:30 PM'
+    ];
+    const CR_DAYS = ['Sat', 'Sun', 'Tue', 'Wed'];
+
+    // Group sections by course code
+    const crCoursesMap = new Map();
+    CLASS_ROUTINE_DATA.forEach(item => {
+      if (!crCoursesMap.has(item.code)) {
+        crCoursesMap.set(item.code, {
+          code: item.code,
+          title: item.title,
+          cr: item.cr,
+          isLab: item.title.toLowerCase().includes('lab'),
+          sections: []
+        });
+      }
+      crCoursesMap.get(item.code).sections.push(item);
+    });
+    const CR_COURSES = Array.from(crCoursesMap.values()).sort((a, b) => a.code.localeCompare(b.code));
+
+    // State: Map of courseCode -> selectedSectionLetter (or '' if added but no section picked yet)
+    let crSelections = {};
+    try {
+      const savedCR = JSON.parse(localStorage.getItem(CR_STORAGE_KEY) || '{}');
+      if (savedCR && typeof savedCR === 'object') {
+        Object.entries(savedCR).forEach(([code, sec]) => {
+          if (crCoursesMap.has(code)) crSelections[code] = String(sec || '');
+        });
+      }
+    } catch (_) {}
+
+    function saveCrState() {
+      try {
+        localStorage.setItem(CR_STORAGE_KEY, JSON.stringify(crSelections));
+      } catch (_) {}
+    }
+
+    function parseTimeToMin(str) {
+      const m = str.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+      if (!m) return -1;
+      let h = Number(m[1]);
+      const min = Number(m[2]);
+      const ap = m[3].toUpperCase();
+      if (ap === 'PM' && h !== 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      return h * 60 + min;
+    }
+
+    function parseTimeRange(rangeStr) {
+      if (!rangeStr || rangeStr === 'TBA') return null;
+      const parts = rangeStr.split('-').map(s => s.trim());
+      if (parts.length !== 2) return null;
+      const start = parseTimeToMin(parts[0]);
+      const end = parseTimeToMin(parts[1]);
+      if (start < 0 || end < 0) return null;
+      return [start, end];
+    }
+
+    function expandDays(dayStr) {
+      if (!dayStr || dayStr === 'TBA') return [];
+      if (dayStr === 'Sat T') return ['Sat', 'Tue'];
+      if (dayStr === 'S W') return ['Sun', 'Wed'];
+      if (CR_DAYS.includes(dayStr)) return [dayStr];
+      return [];
+    }
+
+    function getCrChosenSectionObjects() {
+      const list = [];
+      Object.entries(crSelections).forEach(([code, sec]) => {
+        if (!sec) return;
+        const course = crCoursesMap.get(code);
+        if (!course) return;
+        const found = course.sections.find(s => s.sec === sec);
+        if (found) list.push(found);
+      });
+      return list;
+    }
+
+    function sectionsOverlap(a, b) {
+      if (!a || !b || a.code === b.code) return false;
+      const daysA = expandDays(a.day);
+      const daysB = expandDays(b.day);
+      if (!daysA.some(d => daysB.includes(d))) return false;
+      const rangeA = parseTimeRange(a.time);
+      const rangeB = parseTimeRange(b.time);
+      if (!rangeA || !rangeB) return false;
+      return Math.max(rangeA[0], rangeB[0]) < Math.min(rangeA[1], rangeB[1]);
+    }
+
+    function getCrClashMap(chosen) {
+      const clashMap = new Map();
+      chosen.forEach(s => clashMap.set(s.code, []));
+      for (let i = 0; i < chosen.length; i++) {
+        for (let j = i + 1; j < chosen.length; j++) {
+          if (sectionsOverlap(chosen[i], chosen[j])) {
+            clashMap.get(chosen[i].code).push(chosen[j].code + ' (' + chosen[j].sec + ')');
+            clashMap.get(chosen[j].code).push(chosen[i].code + ' (' + chosen[i].sec + ')');
+          }
+        }
+      }
+      return clashMap;
+    }
+
+    function getCrCardColor(secObj, isClash) {
+      if (isClash) return 'bg-rose-100 border-rose-400 text-rose-900';
+      if (secObj.title.toLowerCase().includes('lab')) return 'bg-emerald-100 border-emerald-300 text-emerald-950';
+      if (secObj.code.startsWith('EEE')) return 'bg-sky-100 border-sky-300 text-sky-950';
+      return 'bg-orange-100 border-orange-300 text-[#7C2D12]';
+    }
+
+    function renderCrCourseList() {
+      const q = document.getElementById('cr-search-input').value.trim().toLowerCase();
+      const typeFilter = document.getElementById('cr-type-filter').value;
+      const box = document.getElementById('cr-course-list');
+
+      const filtered = CR_COURSES.filter(c => {
+        if (typeFilter === 'theory' && c.isLab) return false;
+        if (typeFilter === 'lab' && !c.isLab) return false;
+        if (!q) return true;
+        return (
+          c.code.toLowerCase().includes(q) ||
+          c.title.toLowerCase().includes(q) ||
+          c.sections.some(s => (s.faculty || '').toLowerCase().includes(q) || (s.room || '').toLowerCase().includes(q))
+        );
+      });
+
+      if (filtered.length === 0) {
+        box.innerHTML = '<div class="p-4 text-center text-xs text-slate-500">No matching courses found.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(c => {
+        const added = Object.prototype.hasOwnProperty.call(crSelections, c.code);
+        const pickedSec = added ? crSelections[c.code] : '';
+        const typeBadge = c.isLab
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Lab</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Theory</span>';
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-50 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-xs sm:text-sm text-[#C25E3A]">${c.code}</span>
+                ${typeBadge}
+                <span class="text-[11px] text-slate-500">${c.sections.length} sec • ${c.cr.toFixed(0)} Cr</span>
+                ${pickedSec ? `<span class="px-1.5 py-0.5 rounded bg-[#C25E3A]/10 text-[#C25E3A] text-[10px] font-bold">Sec ${pickedSec}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-600 truncate">${c.title}</p>
+            </div>
+            <button
+              type="button"
+              data-action="${added ? 'cr-remove-course' : 'cr-add-course'}"
+              data-code="${c.code}"
+              class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                added
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
+                  : 'bg-[#C25E3A] text-white hover:bg-[#D47852]'
+              }"
+            >
+              ${added ? 'Remove' : '+ Pick'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCrSectionsPanel() {
+      const panel = document.getElementById('cr-sections-panel');
+      const addedCodes = Object.keys(crSelections);
+      const chosen = getCrChosenSectionObjects();
+      const clashMap = getCrClashMap(chosen);
+
+      document.getElementById('cr-selected-badge').textContent = `${addedCodes.length} Added`;
+
+      if (addedCodes.length === 0) {
+        panel.innerHTML = `
+          <div class="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-6 text-slate-400 text-xs sm:text-sm">
+            <p class="font-semibold text-slate-600 mb-1">No courses picked yet</p>
+            <p>Select courses from the left (or click <strong>Sync from Planner</strong>) to view all available sections and build your weekly class routine.</p>
+          </div>
+        `;
+        return;
+      }
+
+      panel.innerHTML = addedCodes.map(code => {
+        const course = crCoursesMap.get(code);
+        if (!course) return '';
+        const pickedSec = crSelections[code];
+        const otherChosen = chosen.filter(s => s.code !== code);
+
+        const secButtons = course.sections.map(s => {
+          const isPicked = pickedSec === s.sec;
+          const wouldClash = otherChosen.some(o => sectionsOverlap(s, o));
+          const btnCls = isPicked
+            ? (wouldClash
+              ? 'bg-rose-600 text-white border-rose-700 ring-2 ring-rose-300'
+              : 'bg-[#C25E3A] text-white border-[#9A3412] ring-2 ring-orange-200')
+            : (wouldClash
+              ? 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+              : 'bg-white text-slate-800 border-slate-200 hover:border-[#C25E3A] hover:bg-orange-50/40');
+
+          const subMeta = [
+            s.day || 'TBA',
+            s.time || 'TBA',
+            s.faculty ? s.faculty : '',
+            s.room ? s.room : ''
+          ].filter(Boolean).join(' • ');
+
+          return `
+            <button
+              type="button"
+              data-action="cr-pick-section"
+              data-code="${code}"
+              data-sec="${s.sec}"
+              class="text-left px-2.5 py-2 rounded-xl border text-xs transition flex flex-col gap-0.5 ${btnCls}"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold">Sec ${s.sec}</span>
+                ${wouldClash ? `<span class="text-[10px] font-bold ${isPicked ? 'text-rose-100' : 'text-rose-600'}">CLASH</span>` : ''}
+              </div>
+              <span class="text-[11px] leading-tight ${isPicked ? 'text-orange-50' : 'text-slate-600'}">${subMeta}</span>
+            </button>
+          `;
+        }).join('');
+
+        const hasClash = (clashMap.get(code) || []).length > 0;
+        return `
+          <div class="rounded-xl border ${hasClash ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200 bg-white'} p-3 space-y-2 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-sm text-[#C25E3A]">${course.code}</span>
+                  <span class="text-xs font-medium text-slate-700 truncate">${course.title}</span>
+                  <span class="text-[11px] text-slate-400">${course.cr.toFixed(0)} Cr</span>
+                  ${pickedSec ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${hasClash ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">${hasClash ? 'Clash!' : 'Sec ' + pickedSec}</span>` : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Pick a section</span>'}
+                </div>
+              </div>
+              <button type="button" data-action="cr-remove-course" data-code="${code}" class="text-xs font-semibold text-rose-600 hover:underline shrink-0">Remove</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${secButtons}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCrWeeklyRoutine() {
+      const chosen = getCrChosenSectionObjects();
+      const clashMap = getCrClashMap(chosen);
+      const anyClash = Array.from(clashMap.values()).some(arr => arr.length > 0);
+      const totalCr = chosen.reduce((acc, s) => acc + (s.cr || 0), 0);
+
+      // Update KPI pills
+      document.getElementById('cr-kpi-count').textContent = `${chosen.length} / ${Object.keys(crSelections).length} Picked`;
+      document.getElementById('cr-kpi-credits').textContent = `${totalCr.toFixed(1)} Cr`;
+      const clashEl = document.getElementById('cr-kpi-clash');
+      if (chosen.length === 0) {
+        clashEl.textContent = 'No Sections';
+        clashEl.className = 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600';
+      } else if (anyClash) {
+        clashEl.textContent = 'TIME CLASH!';
+        clashEl.className = 'px-2.5 py-1 rounded-lg bg-rose-100 border border-rose-300 text-xs font-extrabold text-rose-700';
+      } else {
+        clashEl.textContent = 'All Clear';
+        clashEl.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-xs font-bold text-emerald-800';
+      }
+
+      // Populate Weekly Grid
+      const tbody = document.getElementById('cr-weekly-tbody');
+      tbody.innerHTML = CR_TIME_ROWS.map(slot => {
+        const cells = CR_DAYS.map((day, dIdx) => {
+          const matches = chosen.filter(s => s.time === slot && expandDays(s.day).includes(day));
+          const bgOddEven = dIdx % 2 === 0 ? 'bg-orange-50/20' : 'bg-emerald-50/20';
+          const borderR = dIdx < 3 ? 'border-r border-slate-200' : '';
+
+          if (matches.length === 0) {
+            return `<td class="p-1.5 text-center text-slate-300 ${bgOddEven} ${borderR}">—</td>`;
+          }
+          const cards = matches.map(m => {
+            const isClash = (clashMap.get(m.code) || []).length > 0;
+            const cCls = getCrCardColor(m, isClash);
+            return `
+              <div class="rounded-lg border px-2 py-1.5 text-left ${cCls} ${matches.length > 1 ? 'mb-1 last:mb-0' : ''}">
+                <div class="flex items-center justify-between gap-1 font-extrabold text-[11px]">
+                  <span>${m.code} (${m.sec})</span>
+                  ${isClash ? '<span class="text-[9px] uppercase text-rose-700">Clash</span>' : ''}
+                </div>
+                <div class="text-[10px] opacity-90 truncate">${m.title}</div>
+                ${(m.room || m.faculty) ? `<div class="text-[10px] opacity-80 mt-0.5 truncate">${[m.room, m.faculty].filter(Boolean).join(' • ')}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+          return `<td class="p-1.5 align-top ${bgOddEven} ${borderR}">${cards}</td>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td class="py-2 px-2 text-center font-bold text-slate-700 bg-slate-50 border-r border-slate-300 whitespace-nowrap">${slot}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+
+      // Show TBA courses if any
+      const tbaCourses = chosen.filter(s => s.day === 'TBA' || s.time === 'TBA');
+      const tbaBox = document.getElementById('cr-tba-box');
+      if (tbaCourses.length > 0) {
+        tbaBox.classList.remove('hidden');
+        tbaBox.innerHTML = '<strong>Unscheduled / TBA:</strong> ' + tbaCourses.map(t => `${t.code} (Sec ${t.sec} — ${t.title})`).join(', ');
+      } else {
+        tbaBox.classList.add('hidden');
+        tbaBox.innerHTML = '';
+      }
+
+      // Populate Summary Table
+      const sumBody = document.getElementById('cr-summary-tbody');
+      if (chosen.length === 0) {
+        sumBody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-xs text-slate-400">Pick sections above to see your summary table here.</td></tr>';
+      } else {
+        sumBody.innerHTML = chosen.map(s => {
+          const clashes = clashMap.get(s.code) || [];
+          const statusBadge = clashes.length > 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200">Clash w/ ${clashes.join(', ')}</span>`
+            : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">OK</span>';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-bold text-[#C25E3A] whitespace-nowrap">${s.code}</td>
+              <td class="py-2 px-3 text-slate-700">${s.title}</td>
+              <td class="py-2 px-3 text-center font-bold">${s.sec}</td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">${s.day}</td>
+              <td class="py-2 px-3 text-center whitespace-nowrap">${s.time}</td>
+              <td class="py-2 px-3 text-slate-600">${s.room || '-'}</td>
+              <td class="py-2 px-3 text-center font-semibold text-slate-700">${s.faculty || '-'}</td>
+              <td class="py-2 px-3 text-right">${s.cr.toFixed(1)}</td>
+              <td class="py-2 px-3 text-center">${statusBadge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderClassRoutineAll() {
+      renderCrCourseList();
+      renderCrSectionsPanel();
+      renderCrWeeklyRoutine();
+    }
+
     function renderAll() {
       renderSearchDropdown();
       renderPlanner();
       renderFullRoutine();
       renderCurriculum();
       renderProgressTab();
+      renderClassRoutineAll();
       updateAccountUI();
     }
 
@@ -1198,7 +1689,7 @@
           ? 'tab-btn px-2.5 py-1 rounded-md text-xs font-semibold transition bg-white text-[#C25E3A] shadow-sm whitespace-nowrap'
           : 'tab-btn px-2.5 py-1 rounded-md text-xs font-semibold transition text-orange-50 hover:bg-white/10 whitespace-nowrap';
       });
-      ['planner', 'routine', 'curriculum', 'progress'].forEach(name => {
+      ['planner', 'routine', 'classroutine', 'curriculum', 'progress'].forEach(name => {
         document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== tabName);
       });
     }
@@ -1336,12 +1827,67 @@
         e.target.value = '';
       });
 
+      // Class Routine filters & actions
+      document.getElementById('cr-search-input').addEventListener('input', renderCrCourseList);
+      document.getElementById('cr-type-filter').addEventListener('change', renderCrCourseList);
+      document.getElementById('btn-cr-clear').addEventListener('click', () => {
+        crSelections = {};
+        saveCrState();
+        renderClassRoutineAll();
+        showToast('Cleared all class routine selections.', 'info');
+      });
+      document.getElementById('btn-cr-print').addEventListener('click', () => window.print());
+      document.getElementById('btn-cr-sync-planner').addEventListener('click', () => {
+        let addedCount = 0;
+        selectedIds.forEach(id => {
+          const found = ALL_SEARCHABLE.find(c => c.id === id);
+          if (!found) return;
+          const code = found.code;
+          if (crCoursesMap.has(code) && !Object.prototype.hasOwnProperty.call(crSelections, code)) {
+            crSelections[code] = '';
+            addedCount++;
+          }
+        });
+        saveCrState();
+        renderClassRoutineAll();
+        if (addedCount > 0) {
+          showToast(`Synced ${addedCount} course(s) from Exam Planner! Pick your sections.`, 'success');
+        } else {
+          showToast('No new matching courses in Exam Planner to sync.', 'info');
+        }
+      });
+
       // Delegated clicks
       document.body.addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
         if (btn) {
           const action = btn.dataset.action;
           const id = btn.dataset.id;
+          if (action === 'cr-add-course') {
+            const code = btn.dataset.code;
+            if (!Object.prototype.hasOwnProperty.call(crSelections, code)) {
+              const course = crCoursesMap.get(code);
+              crSelections[code] = (course && course.sections.length === 1) ? course.sections[0].sec : '';
+              saveCrState();
+              renderClassRoutineAll();
+              showToast(`Added ${code} — pick a section.`, 'success');
+            }
+            return;
+          }
+          if (action === 'cr-remove-course') {
+            delete crSelections[btn.dataset.code];
+            saveCrState();
+            renderClassRoutineAll();
+            return;
+          }
+          if (action === 'cr-pick-section') {
+            const code = btn.dataset.code;
+            const sec = btn.dataset.sec;
+            crSelections[code] = (crSelections[code] === sec) ? '' : sec;
+            saveCrState();
+            renderClassRoutineAll();
+            return;
+          }
           if (action === 'add') addCourseById(id);
           if (action === 'remove') removeCourseById(id);
           if (action === 'toggle-complete') toggleCompletedById(id);
@@ -1409,7 +1955,7 @@
       }
     });
   </script>
-<script data-goatcounter="https://fahimfaisal.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+  <script data-goatcounter="https://fahimfaisal.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

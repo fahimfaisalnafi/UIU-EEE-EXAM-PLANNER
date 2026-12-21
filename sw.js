@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uiu-eee-planner-v1';
+const CACHE_NAME = 'uiu-eee-planner-v2';
 const ASSETS = [
   './',
   './index.html',
